@@ -11,7 +11,7 @@ A REST API for managing tasks, built with FastAPI and Pydantic. Requests are val
 ## Setup
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/RaghavSharma-1109/Task-manager-api.git
 cd task-manager-api
 python -m venv .venv
 .venv\Scripts\activate        # Windows
