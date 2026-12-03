@@ -6,6 +6,12 @@ class Task(BaseModel):
     model_config=ConfigDict(str_strip_whitespace=True,extra="forbid")
     title: str = Field(min_length=1, max_length=100)
 
+class Task_patch(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True, extra="forbid")
+    title: str =Field(default=None, min_length=1,max_length=100)
+    done: bool = None
+
+
 tasks={}
 next_id=0
 @app.get('/tasks',status_code=200)
@@ -16,7 +22,7 @@ def get_tasks():
 @app.get('/tasks/{task_id}', status_code=200)
 def get_task_by_id(task_id: int):
     task=tasks.get(task_id)
-    if not task:
+    if task is None:
         raise HTTPException(status_code=404, detail="No task found")
     return task
 
@@ -33,3 +39,27 @@ def add_task(task: Task):
     }
     tasks[next_id] = new_task
     return new_task
+
+@app.delete('/tasks/{task_id}', status_code=200)
+def delete_task_by_id(task_id:int):
+    entry=tasks.get(task_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="No task found")
+    del tasks[task_id]
+    return {'message':'Task deleted successfully'}
+
+@app.patch('/tasks/{task_id}', status_code=200)
+def update_task_by_id(task_id:int,task:Task_patch):
+    req = task.model_dump(exclude_unset=True)
+    entry=tasks.get(task_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="No task found")
+    if not req:
+        raise HTTPException(status_code=422, detail='Missing fields')
+
+    for item in req:
+        entry[item] = req[item]
+
+    tasks[task_id] = entry
+    return {'message':'Task Updated'}
+    
