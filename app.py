@@ -15,9 +15,15 @@ class Task_patch(BaseModel):
 tasks={}
 next_id=0
 @app.get('/tasks',status_code=200)
-def get_tasks():
-    new_tasks=list(tasks.values())
-    return new_tasks
+def get_tasks(done: bool|None=None):
+    if done is None:
+        return list(tasks.values())
+    req=[]
+    for value in tasks.values():
+        if value['done'] == done:
+            req.append(value)
+    return req
+
 
 @app.get('/tasks/{task_id}', status_code=200)
 def get_task_by_id(task_id: int):
@@ -49,7 +55,7 @@ def delete_task_by_id(task_id:int):
     return {'message':'Task deleted successfully'}
 
 @app.patch('/tasks/{task_id}', status_code=200)
-def update_task_by_id(task_id:int,task:Task_patch):
+def update_task_by_id(task_id:int,task:Task_patch):         
     req = task.model_dump(exclude_unset=True)
     entry=tasks.get(task_id)
     if entry is None:
@@ -58,7 +64,7 @@ def update_task_by_id(task_id:int,task:Task_patch):
         raise HTTPException(status_code=422, detail='Missing fields')
 
     for item in req:
-        entry[item] = req[item]
+        entry[item] = req[item] 
 
     tasks[task_id] = entry
     return {'message':'Task Updated'}
